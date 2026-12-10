@@ -1,4 +1,4 @@
-import { PACKAGES, SIM_A, SIM_B, CASES, CASE_FILTERS } from "./data.js?v=20261211";
+import { PACKAGES, SIM_A, SIM_B, CASES, CASE_FILTERS } from "./data.js?v=20261211b";
 
 const CFG = window.SITE_CONFIG;
 const $ = (s, el = document) => el.querySelector(s);
@@ -412,8 +412,116 @@ $$("[data-inquiry='scope-check']").forEach(b => b.addEventListener("click", () =
   message: `Hi ${CFG.brand} — I'd like the free 12-hour scope check and a locked fixed price.\n\nProject type: [villa / office TI / hospital / hotel / subcontract claim …]\nLocation & market: [US / AU / KSA / UAE / SEA]\nApprox. size: [SF or m² / revised contract value]\nInterested package: [PKG_01 / PKG_02 / PKG_03 / PKG_04 / not sure]\nDeadline: [date]\n\nI can send drawings or the subcontract immediately. Please confirm the scope boundary and fixed price.`
 })));
 
+/* ---------- executive video showcase theater ---------- */
+function initShowcaseTheater() {
+  const video = $("#showcase-video");
+  const pills = $$("#stage-jump-bar .stage-pill");
+  const statusEl = $("#showcase-active-stage");
+  const emailBtn = $("#showcase-email-btn");
+  const wechatBtn = $("#showcase-wechat-btn");
+  const toastEl = $("#showcase-copy-toast");
+
+  if (emailBtn) {
+    emailBtn.textContent = `Email Drawings / IPC (${CFG.email})`;
+    emailBtn.addEventListener("click", () => openInquiry({
+      ctx: "Free 12-Hour Leak & Scope Check (Mandarin & English Supported)",
+      subject: "Free 12-Hour Leak & Scope Check — Drawings / Disputed IPC",
+      message: `Hi ${CFG.brand} — I watched the Whole-Process Dynamic Cost Control showcase and want a Free 12-Hour Leak & Scope Check.\n\nProject / Claim Type: [tender takeoff / villa Foshan DDP / FIDIC IPC & back-charge defense / development VE]\nMarket: [US / AU / KSA / UAE / SEA]\nLanguage preference: [English / Mandarin]\nDeadline: [date]\n\nI am ready to send drawings or IPC documents under NDA.`
+    }));
+  }
+
+  if (wechatBtn) {
+    wechatBtn.textContent = `Copy WeChat ID: ${CFG.wechatId}`;
+    wechatBtn.addEventListener("click", async () => {
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(CFG.wechatId);
+        copied = true;
+      } catch {
+        const tmp = document.createElement("textarea");
+        tmp.value = CFG.wechatId;
+        tmp.setAttribute("readonly", "");
+        tmp.style.position = "fixed";
+        tmp.style.opacity = "0";
+        document.body.appendChild(tmp);
+        tmp.select();
+        copied = Boolean(document.execCommand?.("copy"));
+        document.body.removeChild(tmp);
+      }
+      if (copied) {
+        wechatBtn.textContent = `✓ Copied: ${CFG.wechatId}`;
+        if (toastEl) toastEl.textContent = `✓ WeChat ID ${CFG.wechatId} copied — add on WeChat for direct Mandarin / English briefing.`;
+        window.setTimeout(() => { wechatBtn.textContent = `Copy WeChat ID: ${CFG.wechatId}`; }, 3500);
+      } else {
+        openInquiry({
+          ctx: "Direct WeChat Consultation (Mandarin & English Supported)",
+          subject: "WeChat Inquiry — Free 12-Hour Leak & Scope Check",
+          message: `Hi ${CFG.brand} — Adding WeChat ID ${CFG.wechatId} for a Free 12-Hour Leak & Scope Check.`,
+          channel: "wechat"
+        });
+      }
+    });
+  }
+
+  if (!video || !pills.length) return;
+
+  const stops = pills.map(btn => ({
+    btn,
+    time: parseFloat(btn.dataset.jump),
+    name: btn.dataset.stageName || btn.textContent.trim()
+  }));
+
+  function setActivePill(targetBtn, label) {
+    pills.forEach(b => b.classList.toggle("active", b === targetBtn));
+    if (statusEl && label) {
+      statusEl.textContent = `Now viewing: ${label}`;
+      statusEl.classList.add("active");
+    }
+  }
+
+  function jumpTo(stop) {
+    setActivePill(stop.btn, stop.name);
+    const applySeek = () => {
+      try { video.currentTime = stop.time; } catch {}
+      const p = video.play?.();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    };
+    if (video.readyState >= 1) {
+      applySeek();
+    } else {
+      video.addEventListener("loadedmetadata", applySeek, { once: true });
+      video.load();
+    }
+  }
+
+  stops.forEach(stop => {
+    stop.btn.addEventListener("click", () => jumpTo(stop));
+  });
+
+  video.addEventListener("timeupdate", () => {
+    const t = video.currentTime;
+    let active = null;
+    for (let i = stops.length - 1; i >= 0; i--) {
+      if (t >= stops[i].time - 0.15) {
+        active = stops[i];
+        break;
+      }
+    }
+    if (active) {
+      setActivePill(active.btn, active.name);
+    } else {
+      pills.forEach(b => b.classList.remove("active"));
+      if (statusEl) {
+        statusEl.textContent = "Intro · Profit-Leak Diagnostics & APEX QS Closed Loop";
+        statusEl.classList.remove("active");
+      }
+    }
+  });
+}
+
 /* ---------- boot ---------- */
 state.size = curTier().includedSize;
+initShowcaseTheater();
 renderStorefront();
 renderSimA();
 renderSimB();
