@@ -1,4 +1,4 @@
-import { PACKAGES, SIM_A, SIM_B, CASES, CASE_FILTERS } from "./data.js";
+import { PACKAGES, SIM_A, SIM_B, CASES, CASE_FILTERS } from "./data.js?v=20261211";
 
 const CFG = window.SITE_CONFIG;
 const $ = (s, el = document) => el.querySelector(s);
@@ -9,8 +9,8 @@ const mailLink = (subject, body) => `mailto:${CFG.email}?subject=${encodeURIComp
 
 /* ---------- global config binding ---------- */
 $$("[data-brand]").forEach(el => { el.textContent = CFG.brand; });
-$('[data-link="upwork"]').href = CFG.upworkUrl;
-$('[data-link="fiverr"]').href = CFG.fiverrUrl;
+$$('[data-link="upwork"]').forEach(link => { link.href = CFG.upworkUrl; });
+$$('[data-link="fiverr"]').forEach(link => { link.href = CFG.fiverrUrl; });
 
 /* ---------- storefront state ---------- */
 const state = { pkg: 0, tier: "Standard", size: 0, rush: false };
@@ -56,9 +56,10 @@ function renderPkgTabs() {
 
 function renderPkgPanel() {
   const p = curPkg();
+  const links = CFG.packageLinks[p.id];
   $("#pkg-panel").innerHTML = `
     <div class="pkg-head">
-      <img src="assets/img/packages/pkg_${p.id.slice(-2)}.png" alt="${esc(p.name)} cover" loading="lazy">
+      <img src="assets/img/packages/pkg_${p.id.slice(-2)}.png?v=20261211" alt="${esc(p.name)} cover" loading="lazy">
       <div>
         <h3>${esc(p.name)}</h3>
         <p class="hook">“${esc(p.hook)}”</p>
@@ -78,12 +79,12 @@ function renderPkgPanel() {
         <div class="incl"><strong>Included scope:</strong> ${esc(t.inclusions)}</div>
         <div class="excl"><b>Not included:</b> ${t.exclusions.map(esc).join(" · ")}</div>
         <div class="actions">
-          <a class="btn btn-ghost btn-sm" href="assets/pdf/${p.id}_Menu.pdf" target="_blank" rel="noopener">Download 1-Page Menu (PDF)</a>
+          <a class="btn btn-ghost btn-sm" href="assets/pdf/${p.id}_Menu.pdf?v=20261211" target="_blank" rel="noopener">Download 1-Page Menu (PDF)</a>
           <button class="btn ${t.recommended ? "btn-amber" : "btn-green"} btn-sm" data-lock="${t.level}">Lock Price via Email</button>
           <button class="btn btn-ghost btn-sm" type="button" data-quote-wechat="${t.level}">WeChat: ${esc(CFG.wechatId)}</button>
           <div class="platform-links">
-            <a class="btn btn-ghost btn-sm" href="${esc(CFG.upworkUrl)}" target="_blank" rel="noopener">Order on Upwork</a>
-            <a class="btn btn-ghost btn-sm" href="${esc(CFG.fiverrUrl)}" target="_blank" rel="noopener">Order on Fiverr</a>
+            <a class="btn btn-ghost btn-sm" href="${esc(links.upwork)}" target="_blank" rel="noopener">Order on Upwork</a>
+            <a class="btn btn-ghost btn-sm" href="${esc(links.fiverr)}" target="_blank" rel="noopener">Order on Fiverr</a>
           </div>
         </div>
       </div>`).join("")}
@@ -126,7 +127,7 @@ function renderQuoteBar() {
     <div class="qb-actions">
       <button class="btn btn-amber btn-sm" id="qb-lock">Lock Price via Email</button>
       <button class="btn btn-ghost btn-sm" type="button" id="qb-wechat">WeChat: ${esc(CFG.wechatId)}</button>
-      <a class="btn btn-ghost btn-sm" href="assets/pdf/${p.id}_Menu.pdf" target="_blank" rel="noopener">Download ${p.id} Menu (PDF)</a>
+      <a class="btn btn-ghost btn-sm" href="assets/pdf/${p.id}_Menu.pdf?v=20261211" target="_blank" rel="noopener">Download ${p.id} Menu (PDF)</a>
     </div>`;
   $$("#quote-bar [data-qtier]").forEach(b => b.addEventListener("click", () => {
     state.tier = b.dataset.qtier;
