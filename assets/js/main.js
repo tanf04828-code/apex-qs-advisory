@@ -1,4 +1,4 @@
-import { PACKAGES, SIM_A, SIM_B, CASES, CASE_FILTERS } from "./data.js?v=20261211b";
+import { PACKAGES, SIM_A, SIM_B, CASES, CASE_FILTERS } from "./data.js?v=20261211-top";
 
 const CFG = window.SITE_CONFIG;
 const $ = (s, el = document) => el.querySelector(s);
@@ -415,6 +415,7 @@ $$("[data-inquiry='scope-check']").forEach(b => b.addEventListener("click", () =
 /* ---------- executive video showcase theater ---------- */
 function initShowcaseTheater() {
   const video = $("#showcase-video");
+  const playOverlay = $("#showcase-play-overlay");
   const pills = $$("#stage-jump-bar .stage-pill");
   const statusEl = $("#showcase-active-stage");
   const emailBtn = $("#showcase-email-btn");
@@ -422,7 +423,7 @@ function initShowcaseTheater() {
   const toastEl = $("#showcase-copy-toast");
 
   if (emailBtn) {
-    emailBtn.textContent = `Email Drawings / IPC (${CFG.email})`;
+    emailBtn.textContent = `Email: ${CFG.email}`;
     emailBtn.addEventListener("click", () => openInquiry({
       ctx: "Free 12-Hour Leak & Scope Check (Mandarin & English Supported)",
       subject: "Free 12-Hour Leak & Scope Check — Drawings / Disputed IPC",
@@ -431,7 +432,7 @@ function initShowcaseTheater() {
   }
 
   if (wechatBtn) {
-    wechatBtn.textContent = `Copy WeChat ID: ${CFG.wechatId}`;
+    wechatBtn.textContent = `Copy WeChat: ${CFG.wechatId}`;
     wechatBtn.addEventListener("click", async () => {
       let copied = false;
       try {
@@ -451,7 +452,7 @@ function initShowcaseTheater() {
       if (copied) {
         wechatBtn.textContent = `✓ Copied: ${CFG.wechatId}`;
         if (toastEl) toastEl.textContent = `✓ WeChat ID ${CFG.wechatId} copied — add on WeChat for direct Mandarin / English briefing.`;
-        window.setTimeout(() => { wechatBtn.textContent = `Copy WeChat ID: ${CFG.wechatId}`; }, 3500);
+        window.setTimeout(() => { wechatBtn.textContent = `Copy WeChat: ${CFG.wechatId}`; }, 3500);
       } else {
         openInquiry({
           ctx: "Direct WeChat Consultation (Mandarin & English Supported)",
@@ -463,7 +464,28 @@ function initShowcaseTheater() {
     });
   }
 
-  if (!video || !pills.length) return;
+  if (!video) return;
+
+  function hideOverlay() {
+    if (playOverlay) playOverlay.classList.add("hidden");
+  }
+  function showOverlay() {
+    if (playOverlay) playOverlay.classList.remove("hidden");
+  }
+
+  if (playOverlay) {
+    playOverlay.addEventListener("click", () => {
+      hideOverlay();
+      video.muted = false;
+      const p = video.play?.();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    });
+  }
+
+  video.addEventListener("play", hideOverlay);
+  video.addEventListener("ended", showOverlay);
+
+  if (!pills.length) return;
 
   const stops = pills.map(btn => ({
     btn,
@@ -480,8 +502,10 @@ function initShowcaseTheater() {
   }
 
   function jumpTo(stop) {
+    hideOverlay();
     setActivePill(stop.btn, stop.name);
     const applySeek = () => {
+      video.muted = false;
       try { video.currentTime = stop.time; } catch {}
       const p = video.play?.();
       if (p && typeof p.catch === "function") p.catch(() => {});
@@ -512,7 +536,7 @@ function initShowcaseTheater() {
     } else {
       pills.forEach(b => b.classList.remove("active"));
       if (statusEl) {
-        statusEl.textContent = "Intro · Profit-Leak Diagnostics & APEX QS Closed Loop";
+        statusEl.textContent = "Intro · Profit-Leak Diagnostics";
         statusEl.classList.remove("active");
       }
     }
