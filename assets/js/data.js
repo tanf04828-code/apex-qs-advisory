@@ -14,7 +14,7 @@ export const PACKAGES = [
     extras: { blockSize: 1000, blockUsd: 110, blockDays: 1, maxBlocks: 2, rushUsd: 190 },
     tiers: [
       {
-        level: "Basic", usd: 199, days: 2, revisions: 1, includedSize: 2500,
+        level: "Basic", usd: 195, days: 2, revisions: 1, includedSize: 2500,
         name: "Verified Takeoff & Unpriced Bid Sheet",
         brief: "Net, waste and order quantities in Excel, with colour-coded takeoff plans.",
         deliverables: ["Unpriced bid sheet with net, waste and order quantity formulas", "Colour-coded vector takeoff PDF"],
