@@ -1,4 +1,4 @@
-import { PACKAGES, SIM_A, SIM_B, CASES, CASE_FILTERS } from "./data.js?v=20261211-top";
+import { PACKAGES, SIM_A, SIM_B, CASES, CASE_FILTERS } from "./data.js?v=20261213-r1";
 
 const CFG = window.SITE_CONFIG;
 const $ = (s, el = document) => el.querySelector(s);
@@ -27,7 +27,7 @@ function calcQuote(pkg, tier, size, rush) {
   const rushEligible = tier.level !== "Premium" && blocks === 0;
   if (rush) {
     if (!rushEligible) rushNote = "48h rush applies to Basic / Standard at the included size with no extra size blocks.";
-    else if (tier.days <= 2) rushNote = "This 2-day Basic tier already meets 48 hours — no surcharge.";
+    else if (tier.days <= 2) rushNote = "This 2-day Basic tier already meets 48 hours, no surcharge.";
     else { price += ex.rushUsd; days = 2; rushApplied = true; }
   }
   return { custom: false, price, days, blocks, rushApplied, rushNote, rushEligible };
@@ -36,9 +36,9 @@ function calcQuote(pkg, tier, size, rush) {
 function quoteMessage(pkg, tier, q) {
   const sizeStr = pkg.sizeFmt(state.size);
   if (q.custom) {
-    return `Hi ${CFG.brand} — I need a custom fixed-price quote.\n\nPackage: ${pkg.id} — ${pkg.name}\nTier: ${tier.level} (${tier.name})\nProject size: ${sizeStr} (above the two extra size blocks)\n\nPlease confirm scope and send a fixed price. I can share drawings / contract documents immediately.`;
+    return `Hi ${CFG.brand}, I need a custom fixed-price quote.\n\nPackage: ${pkg.id}, ${pkg.name}\nTier: ${tier.level} (${tier.name})\nProject size: ${sizeStr} (above the two extra size blocks)\n\nPlease confirm scope and send a fixed price. I can share drawings / contract documents immediately.`;
   }
-  return `Hi ${CFG.brand} — I want to lock this fixed-price order.\n\nPackage: ${pkg.id} — ${pkg.name}\nTier: ${tier.level} — ${tier.name}\nProject size: ${sizeStr}\n48h rush: ${q.rushApplied ? "Yes (+" + money(pkg.extras.rushUsd, 0) + ")" : "No"}\nEstimated fixed price: ${money(q.price, 0)} USD\nDelivery: ${q.days} day(s) from complete inputs\n\nPlease confirm the scope boundary and send order instructions.`;
+  return `Hi ${CFG.brand}, I want to lock this fixed-price order.\n\nPackage: ${pkg.id}, ${pkg.name}\nTier: ${tier.level}, ${tier.name}\nProject size: ${sizeStr}\n48h rush: ${q.rushApplied ? "Yes (+" + money(pkg.extras.rushUsd, 0) + ")" : "No"}\nEstimated fixed price: ${money(q.price, 0)} USD\nDelivery: ${q.days} day(s) from complete inputs\n\nPlease confirm the scope boundary and send order instructions.`;
 }
 
 /* ---------- storefront rendering ---------- */
@@ -107,7 +107,7 @@ function renderQuoteBar() {
   if (state.size < s.min || state.size > s.max) state.size = t.includedSize;
   const q = calcQuote(p, t, state.size, state.rush);
   $("#quote-bar").innerHTML = `
-    <h3>10-Second Instant Quote — <span class="gold">${p.id}</span></h3>
+    <h3>10-Second Instant Quote, <span class="gold">${p.id}</span></h3>
     <div class="qb-grid">
       <div class="qb-tiers" role="group" aria-label="Tier">
         ${p.tiers.map(x => `<button class="${x.level === state.tier ? "active" : ""}" data-qtier="${x.level}">${x.level}</button>`).join("")}
@@ -119,7 +119,7 @@ function renderQuoteBar() {
       <label class="qb-rush"><input type="checkbox" id="qb-rush" ${state.rush ? "checked" : ""}> 48h rush (+${money(p.extras.rushUsd, 0)})</label>
       <div class="qb-out">
         ${q.custom
-          ? `<div class="qp" style="color:var(--amber)">Custom Quote</div><div class="qd">Above ${p.extras.maxBlocks} extra size blocks — send drawings for a fixed price.</div>`
+          ? `<div class="qp" style="color:var(--amber)">Custom Quote</div><div class="qd">Above ${p.extras.maxBlocks} extra size blocks, send drawings for a fixed price.</div>`
           : `<div class="qp" id="qb-price">${money(q.price, 0)}</div><div class="qd" id="qb-days">${q.days}-day delivery · fixed USD${q.blocks ? " · +" + q.blocks + " size block" + (q.blocks > 1 ? "s" : "") : ""}${q.rushApplied ? " · 48h rush applied" : ""}</div>`}
       </div>
     </div>
@@ -158,8 +158,8 @@ function renderSimA() {
   const w = SIM_A.wholeVilla;
 
   $("#sim-a").innerHTML = `
-    <h3>Foshan Direct Sourcing — DDP vs Local GCC Simulator</h3>
-    <p class="desc">Measured on Case 10 · Type B bespoke villa (3,068 SF). Toggle the eight export packages and the destination market.</p>
+    <h3>Direct Factory Export, DDP vs Local GCC Simulator</h3>
+    <p class="desc">Measured on Case 10 · custom villa (3,068 SF). Toggle the eight export packages and the destination market.</p>
     <div class="check-grid">
       ${SIM_A.packages.map(p => `<label class="check ${simAState.selected.has(p.id) ? "on" : ""}"><input type="checkbox" data-simapkg="${p.id}" ${simAState.selected.has(p.id) ? "checked" : ""}> ${esc(p.name)}</label>`).join("")}
     </div>
@@ -168,7 +168,7 @@ function renderSimA() {
     </div>
     ${sel.length === 0 ? '<p class="note">Select at least one package to run the comparison.</p>' : `
     <table class="money-table">
-      <tr><td>Selected packages (${sel.length}/8) — Foshan FOB</td><td>${money(fob)}</td></tr>
+      <tr><td>Selected packages (${sel.length}/8), Factory FOB</td><td>${money(fob)}</td></tr>
       <tr><td>Landed DDP to door<span class="small">Freight + insurance 8% FOB · duty 5% CIF · clearance 2% CIF</span></td><td>${money(ddp)}</td></tr>
       <tr><td>Equivalent local GCC procurement</td><td>${money(local)}</td></tr>
       <tr><td>Import VAT (${dest.id === "US" ? "state sales tax separate" : (dest.vatRate * 100) + "% " + (dest.id === "KSA" ? "ZATCA" : "FTA")})<span class="small">${esc(dest.vatNote)}</span></td><td>${dest.id === "US" ? "excluded" : money(vat)}</td></tr>
@@ -178,7 +178,7 @@ function renderSimA() {
     ${all ? `
     <div class="headline-saving">
       <div class="big">Whole-villa material saving: ${money(w.saving)} (${w.savingPct}%)</div>
-      <div class="cap">Full Type B reconciliation — upgrade deltas, common local materials and base-build credits included. Import VAT excluded (recoverable).</div>
+      <div class="cap">Full Type B reconciliation, upgrade deltas, common local materials and base-build credits included. Import VAT excluded (recoverable).</div>
     </div>
     <details open>
       <summary>Whole-villa reconciliation bridge</summary>
@@ -193,9 +193,9 @@ function renderSimA() {
     </details>` : `
     <div class="headline-saving">
       <div class="big">Selected-basket saving: ${money(saving)} (${pct.toFixed(2)}%)</div>
-      <div class="cap">The headline whole-villa saving of ${money(w.saving)} (${w.savingPct}%) is measured on the full Type B scope — select all 8 packages to see the complete reconciliation.</div>
+      <div class="cap">The headline whole-villa saving of ${money(w.saving)} (${w.savingPct}%) is measured on the full Type B scope, select all 8 packages to see the complete reconciliation.</div>
     </div>`}
-    <p class="note" style="margin-top:12px">${esc(SIM_A.bridge)} Sample figures — not a project commitment.</p>`}
+    <p class="note" style="margin-top:12px">${esc(SIM_A.bridge)} Sample figures, not a project commitment.</p>`}
   `;
   $$("#sim-a [data-simapkg]").forEach(c => c.addEventListener("change", e => {
     const id = e.target.dataset.simapkg;
@@ -218,7 +218,7 @@ function renderSimB() {
 
   $("#sim-b").innerHTML = `
     <h3>Five-Jurisdiction FIDIC / SOPA / CIPAA Payment Engine</h3>
-    <p class="desc">Measured on Case 11 · SC-07 IPC #04. Revised contract ${money(SIM_B.contract.revised)} (original ${money(SIM_B.contract.original)} + VO ${money(SIM_B.contract.vo)}). One click applies a different jurisdiction's tax to the same certified net.</p>
+    <p class="desc">Measured on Case 11 · Facade package IPC #04. Revised contract ${money(SIM_B.contract.revised)} (original ${money(SIM_B.contract.original)} + VO ${money(SIM_B.contract.vo)}). One click applies a different jurisdiction's tax to the same certified net.</p>
     <div class="seg" role="group" aria-label="Jurisdiction">
       ${SIM_B.jurisdictions.map(x => `<button class="${x.id === simBState.jur ? "active" : ""}" data-jur="${x.id}">${esc(x.label)}<br><span style="font-weight:400;font-size:11px">${esc(x.sub)}</span></button>`).join("")}
     </div>
@@ -227,13 +227,13 @@ function renderSimB() {
       ${SIM_B.bridge.map(r => `<tr${r.sign === "=" ? ' class="total"' : ""}><td>${esc(r.label)}<span class="small">${esc(r.note)}</span></td><td>${r.sign === "−" ? "−" : ""}${money(Math.abs(r.value))}</td></tr>`).join("")}
     </table>
     <table class="money-table" style="margin-top:10px">
-      <tr><td>${esc(j.label)} — ${epzOn ? "0% EPZ exemption" : (rate * 100) + "% tax"}<span class="small">${esc(j.authority)}</span></td><td>${money(tax)}</td></tr>
+      <tr><td>${esc(j.label)}, ${epzOn ? "0% EPZ exemption" : (rate * 100) + "% tax"}<span class="small">${esc(j.authority)}</span></td><td>${money(tax)}</td></tr>
       <tr class="total"><td>Total receivable incl. tax</td><td class="em">${money(total)}</td></tr>
       <tr><td>In ${j.fx.code} @ ${j.fx.rate}</td><td>${j.fx.code} ${localTotal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td></tr>
     </table>
     <ul class="rules-list">${j.rules.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
-    <p class="note" style="margin-top:12px"><strong class="gold">${SIM_B.mos.clause} MOS:</strong> ${SIM_B.mos.pct}% of CIF vested — this period +${money(SIM_B.mos.current)}, cumulative ${money(SIM_B.mos.cumulative)}. ${esc(SIM_B.mos.note)}</p>
-    <span class="badge-reject">✕ ${SIM_B.rejected.ref} ${money(SIM_B.rejected.amount)} back-charge REJECTED — ${esc(SIM_B.rejected.note)}</span>
+    <p class="note" style="margin-top:12px"><strong class="gold">${SIM_B.mos.clause} MOS:</strong> ${SIM_B.mos.pct}% of CIF vested, this period +${money(SIM_B.mos.current)}, cumulative ${money(SIM_B.mos.cumulative)}. ${esc(SIM_B.mos.note)}</p>
+    <span class="badge-reject">✕ ${SIM_B.rejected.ref} ${money(SIM_B.rejected.amount)} back-charge REJECTED, ${esc(SIM_B.rejected.note)}</span>
   `;
   $$("#sim-b [data-jur]").forEach(b => b.addEventListener("click", () => { simBState.jur = b.dataset.jur; renderSimB(); }));
   const epz = $("#epz-toggle");
@@ -276,7 +276,7 @@ function openDrawer(id) {
     <table class="metric-table">${c.metrics.map(m => `<tr><td>${esc(m[0])}</td><td>${esc(m[1])}</td></tr>`).join("")}</table>
     <h5>Delivered file manifest</h5>
     <ul class="file-list">${c.files.map(f => `<li>${esc(f)}</li>`).join("")}</ul>
-    <p class="note" style="margin-top:10px">Live Excel samples are shared privately after a short scope check — the public gallery never exposes the working models.</p>
+    <p class="note" style="margin-top:10px">Live Excel samples are shared privately after a short scope check, the public gallery never exposes the working models.</p>
     <div class="cta-block">
       <button class="btn btn-green" data-case-inquiry="${c.id}">Request Live Excel Sample &amp; Similar Project Quote</button>
       <button class="btn btn-ghost" data-case-pkg="${c.pkg}">See the matching fixed-price package (${c.pkg})</button>
@@ -288,8 +288,8 @@ function openDrawer(id) {
   $("[data-case-inquiry]").addEventListener("click", () => {
     openInquiry({
       ctx: `Case ${c.id} · live Excel sample + similar project quote`,
-      subject: `Live Excel sample request — Case ${c.id}`,
-      message: `Hi ${CFG.brand} — I reviewed Case ${c.id} (${c.title}) on your website.\n\nPlease send the live Excel sample for this project type and a fixed-price quote for a similar project.\n\nMy project: [type / location / approx. size]\nTarget deadline: [date]\n\nI can share drawings under NDA right away.`
+      subject: `Live Excel sample request, Case ${c.id}`,
+      message: `Hi ${CFG.brand}, I reviewed Case ${c.id} (${c.title}) on your website.\n\nPlease send the live Excel sample for this project type and a fixed-price quote for a similar project.\n\nMy project: [type / location / approx. size]\nTarget deadline: [date]\n\nI can share drawings under NDA right away.`
     });
   });
   $("[data-case-pkg]").addEventListener("click", e => {
@@ -325,7 +325,7 @@ function openQuote(channel) {
   const amount = quote.custom ? "Custom quote" : money(quote.price, 0) + " USD · " + quote.days + " days";
   openInquiry({
     ctx: [pkg.id, tier.level, pkg.sizeFmt(state.size), amount].join(" · "),
-    subject: "Fixed-price order — " + pkg.id + " " + tier.level,
+    subject: "Fixed-price order, " + pkg.id + " " + tier.level,
     message: quoteMessage(pkg, tier, quote),
     channel
   });
@@ -379,7 +379,7 @@ async function copyInquiryText(text) {
 async function copyWeChat() {
   const result = await copyInquiryText(CFG.wechatId);
   if (result === null) return;
-  wechatLabel.textContent = "WeChat ID: " + CFG.wechatId + (result ? " (Copied — Add on WeChat for Instant Scope Check)" : "");
+  wechatLabel.textContent = "WeChat ID: " + CFG.wechatId + (result ? " (Copied, Add on WeChat for Instant Scope Check)" : "");
   copyStatus.textContent = result ? "WeChat ID copied." : "Select and copy the WeChat ID shown below.";
 }
 
@@ -408,8 +408,8 @@ $("[data-wechat]").addEventListener("click", () => openQuote("wechat"));
 /* generic scope-check buttons */
 $$("[data-inquiry='scope-check']").forEach(b => b.addEventListener("click", () => openInquiry({
   ctx: "Free 12-hour scope check & fixed-price lock",
-  subject: "Free 12h scope check — fixed-price request",
-  message: `Hi ${CFG.brand} — I'd like the free 12-hour scope check and a locked fixed price.\n\nProject type: [villa / office TI / hospital / hotel / subcontract claim …]\nLocation & market: [US / AU / KSA / UAE / SEA]\nApprox. size: [SF or m² / revised contract value]\nInterested package: [PKG_01 / PKG_02 / PKG_03 / PKG_04 / not sure]\nDeadline: [date]\n\nI can send drawings or the subcontract immediately. Please confirm the scope boundary and fixed price.`
+  subject: "Free 12h scope check, fixed-price request",
+  message: `Hi ${CFG.brand}, I'd like the free 12-hour scope check and a locked fixed price.\n\nProject type: [villa / office TI / hospital / hotel / subcontract claim …]\nLocation & market: [US / AU / KSA / UAE / SEA]\nApprox. size: [SF or m² / revised contract value]\nInterested package: [PKG_01 / PKG_02 / PKG_03 / PKG_04 / not sure]\nDeadline: [date]\n\nI can send drawings or the subcontract immediately. Please confirm the scope boundary and fixed price.`
 })));
 
 /* ---------- executive video showcase theater ---------- */
@@ -426,8 +426,8 @@ function initShowcaseTheater() {
     emailBtn.textContent = `Email: ${CFG.email}`;
     emailBtn.addEventListener("click", () => openInquiry({
       ctx: "Free 12-Hour Leak & Scope Check (Mandarin & English Supported)",
-      subject: "Free 12-Hour Leak & Scope Check — Drawings / Disputed IPC",
-      message: `Hi ${CFG.brand} — I watched the Whole-Process Dynamic Cost Control showcase and want a Free 12-Hour Leak & Scope Check.\n\nProject / Claim Type: [tender takeoff / villa Foshan DDP / FIDIC IPC & back-charge defense / development VE]\nMarket: [US / AU / KSA / UAE / SEA]\nLanguage preference: [English / Mandarin]\nDeadline: [date]\n\nI am ready to send drawings or IPC documents under NDA.`
+      subject: "Free 12-Hour Leak & Scope Check, Drawings / Disputed IPC",
+      message: `Hi ${CFG.brand}, I watched the Whole-Process Dynamic Cost Control showcase and want a Free 12-Hour Leak & Scope Check.\n\nProject / Claim Type: [tender takeoff / villa factory-direct DDP / FIDIC IPC & back-charge defense / development VE]\nMarket: [US / AU / KSA / UAE / SEA]\nLanguage preference: [English / Mandarin]\nDeadline: [date]\n\nI am ready to send drawings or IPC documents under NDA.`
     }));
   }
 
@@ -451,13 +451,13 @@ function initShowcaseTheater() {
       }
       if (copied) {
         wechatBtn.textContent = `✓ Copied: ${CFG.wechatId}`;
-        if (toastEl) toastEl.textContent = `✓ WeChat ID ${CFG.wechatId} copied — add on WeChat for direct Mandarin / English briefing.`;
+        if (toastEl) toastEl.textContent = `✓ WeChat ID ${CFG.wechatId} copied, add on WeChat for direct Mandarin / English briefing.`;
         window.setTimeout(() => { wechatBtn.textContent = `Copy WeChat: ${CFG.wechatId}`; }, 3500);
       } else {
         openInquiry({
           ctx: "Direct WeChat Consultation (Mandarin & English Supported)",
-          subject: "WeChat Inquiry — Free 12-Hour Leak & Scope Check",
-          message: `Hi ${CFG.brand} — Adding WeChat ID ${CFG.wechatId} for a Free 12-Hour Leak & Scope Check.`,
+          subject: "WeChat Inquiry, Free 12-Hour Leak & Scope Check",
+          message: `Hi ${CFG.brand}, Adding WeChat ID ${CFG.wechatId} for a Free 12-Hour Leak & Scope Check.`,
           channel: "wechat"
         });
       }

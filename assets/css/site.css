@@ -1,4 +1,4 @@
-/* APEX QS storefront — zero-dependency stylesheet.
+/* APEX QS storefront, zero-dependency stylesheet.
    Palette: slate #0B1220 · warm white #F8FAFC · amber #C89B3C · emerald #10B981 */
 :root {
   --bg: #0B1220;
@@ -48,7 +48,7 @@ h2 { font-size: clamp(26px, 3.4vw, 38px); margin-bottom: 10px; }
 .btn-sm { padding: 8px 14px; font-size: 13.5px; border-radius: 8px; }
 .header-cta { white-space: nowrap; }
 
-/* hero — above-the-fold golden 2-column layout (42% copy / 58% showcase video) */
+/* hero, above-the-fold golden 2-column layout (42% copy / 58% showcase video) */
 .hero { padding: 22px 0 32px; background: radial-gradient(1100px 480px at 78% -10%, rgba(200,155,60,.14), transparent 60%), radial-gradient(900px 420px at 8% 110%, rgba(16,185,129,.08), transparent 60%), var(--bg); border-bottom: 1px solid rgba(36,51,79,.6); }
 .wrap-hero { max-width: 1340px; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); grid-template-rows: auto 1fr; grid-template-areas: "intro showcase" "details showcase"; gap: 10px 26px; align-items: start; }
@@ -67,7 +67,7 @@ h2 { font-size: clamp(26px, 3.4vw, 38px); margin-bottom: 10px; }
 .proof:nth-child(2) .num, .proof:nth-child(3) .num { color: var(--green); }
 .proof .lbl { color: var(--ink-dim); font-size: 12px; margin-top: 3px; }
 
-/* executive video showcase theater — right column gold-glow bezel */
+/* executive video showcase theater, right column gold-glow bezel */
 @keyframes goldGlow {
   0%, 100% { box-shadow: 0 22px 58px rgba(2, 6, 16, .68), 0 0 0 1px rgba(200,155,60,.45), 0 0 28px rgba(200,155,60,.16); }
   50% { box-shadow: 0 22px 58px rgba(2, 6, 16, .72), 0 0 0 1px rgba(200,155,60,.82), 0 0 38px rgba(200,155,60,.28); }
