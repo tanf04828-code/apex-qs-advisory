@@ -146,9 +146,7 @@ h2 { font-size: clamp(26px, 3.4vw, 38px); margin-bottom: 10px; }
 .tier .incl { font-size: 12.5px; color: #A9B7CC; border-top: 1px dashed #24334F; padding-top: 10px; margin-bottom: 8px; }
 .tier .excl { font-size: 12.5px; color: #A9B7CC; margin-bottom: 16px; }
 .tier .excl b { color: #F87171; font-weight: 700; }
-.tier .actions { margin-top: auto; display: grid; gap: 8px; }
-.tier .platform-links { display: flex; gap: 8px; }
-.tier .platform-links a { flex: 1; }
+.tier .actions, .visit .actions { margin-top: auto; display: grid; gap: 8px; }
 
 
 .quote-bar { margin-top: 26px; padding: 24px; border-color: #f2c981; background: linear-gradient(180deg, rgba(200,155,60,.07), transparent), #101A2E; }
@@ -271,7 +269,7 @@ footer .links { display: flex; gap: 16px; flex-wrap: wrap; }
 }
 .contactline,.inputpair{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 24px}
 .contactline a,.contactline button,.inputpair input{background:#132839;border:1px solid #526776;color:white;font:600 14px/1.45 "Segoe UI",sans-serif;padding:10px 14px;border-radius:7px;cursor:pointer}
-.contactline a:last-child{background:#f3cd87;color:#102030}
+.contactline [data-link="linkedin"]{background:#f3cd87;color:#102030}
 .contactline a:hover,.contactline button:hover{border-color:#f3cd87}
 .leadcase{width:100%;height:auto;display:block;border-radius:12px;margin:0 0 14px}
 .visitgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -287,7 +285,7 @@ footer .links { display: flex; gap: 16px; flex-wrap: wrap; }
 
 .visit{display:flex;flex-direction:column;min-width:0}
 .visit>strong{padding-bottom:16px}
-.visit>button{margin-top:auto}
+
 .sim,.steel,.inputpair>*{min-width:0}
 .pkg-head a img{max-width:100%;height:auto}
 @media(max-width:850px){
@@ -308,4 +306,46 @@ footer .links { display: flex; gap: 16px; flex-wrap: wrap; }
 .steel .metric-table :is(td,th):nth-child(n+2){width:31%;text-align:right;font-variant-numeric:tabular-nums}
 .inputpair label,.inputpair input{width:100%}
 .sim .metric-table :is(th,td){white-space:normal;padding:7px 4px;font-size:12px;line-height:1.5}
+}
+
+.actions, .qb-actions, .modal-actions { min-width: 0; }
+.actions .btn, .qb-actions .btn, .modal-actions .btn {
+  display: flex; justify-content: center; align-items: center; min-width: 0;
+  min-height: 42px; padding: 10px 12px; line-height: 1.35; overflow-wrap: anywhere;
+}
+.actions [data-link="linkedin"], .qb-actions [data-link="linkedin"], .modal-actions [data-link="linkedin"] {
+  border-color: #48739a; background: #152f48; color: #eff8ff;
+}
+.actions .menu-download { border-color: transparent; background: none; color: #f2c981; }
+.menu-download:hover { text-decoration: underline; }
+.qb-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.factory-fee { grid-template-columns: auto 1fr minmax(170px, 32%); }
+.modal-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.modal-box textarea { display: block; }
+.modal-box textarea[hidden] { display: none; }
+footer .links { align-items: center; gap: 10px 22px; }
+footer .links .contact-link { color: #f2c981; }
+footer .links > * { padding: 6px 0; }
+footer .links > :hover { text-decoration: underline; }
+.btn:focus-visible, .contactline :focus-visible, footer .links :focus-visible {
+  outline: 2px solid #f2c981; outline-offset: 3px;
+}
+@media (max-width: 1023px) {
+  .factory-fee { grid-template-columns: minmax(0, 1fr); }
+  .qb-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .qb-actions { grid-template-columns: minmax(0, 1fr); }
+  .qb-tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .qb-tiers button { padding: 10px 3px; }
+  .quote-bar { padding: 16px; }
+  .modal-actions .btn { padding: 9px 5px; font-size: 13px; }
+  .modal-box textarea { height: 126px; }
+  .modal-box .hint, .copy-status { font-size: 13px; }
+  .modal-box .ctx { overflow-wrap: anywhere; }
+  .contactline { display: grid; grid-template-columns: auto 1fr; }
+  .contactline [data-link="email"] { grid-column: 1 / -1; text-align: center; }
+  .contactline a, .contactline button { padding: 10px; text-align: center; }
+  footer .links { gap: 4px 16px; }
+  footer .links > * { min-height: 40px; display: flex; align-items: center; }
 }

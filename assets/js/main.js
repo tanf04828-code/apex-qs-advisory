@@ -7,8 +7,12 @@ const mailLink = (subject, body) => `mailto:${CFG.email}?subject=${encodeURIComp
 
 
 $$("[data-brand]").forEach(el => { if (!el.querySelector("b")) el.textContent = CFG.brand; });
-$$('[data-link="fiverr"]').forEach(link => { link.href = CFG.fiverrUrl; });
-
+$$('[data-link="linkedin"]').forEach(link => { link.href = CFG.linkedinUrl; });
+$$('[data-link="email"]').forEach(link => {
+  link.href = "mailto:" + CFG.email;
+  link.textContent = "Email · " + CFG.email;
+});
+$$("[data-wechat]").forEach(button => { button.textContent = "WeChat · " + CFG.wechatId; });
 
 const state = { pkg: 0, tier: "Standard", size: 0, rush: false };
 const curPkg = () => PACKAGES[state.pkg];
@@ -60,7 +64,7 @@ const travel = pkg.travelTerms
   if (q.custom) {
     return `Hi ${CFG.brand}, I need a custom fixed-price quote.\n\nPackage: ${pkg.id}, ${pkg.name}\nTier: ${tier.level} (${tier.name})\nProject size: ${sizeStr} (above the two extra size blocks)\n\nPlease confirm scope and send a fixed price. I can share drawings / contract documents immediately.`;
   }
-  return `Hi ${CFG.brand}, I want to lock this fixed-price order.\n\nPackage: ${pkg.id}, ${pkg.name}\nTier: ${tier.level}, ${tier.name}\nProject size: ${sizeStr}\n48h rush: ${rushText}\nEstimated fixed price: ${money(q.price, 0)} USD\nDelivery: ${delivery}${travel}${pkg.id==="PKG_03" ? "\n"+tier.inclusions+"\nFactory city and decision date: " : ""}\n\nPlease confirm the scope boundary and send order instructions.`;
+  return `Hi ${CFG.brand}, I would like to discuss this fixed-price scope.\n\nPackage: ${pkg.id}, ${pkg.name}\nTier: ${tier.level}, ${tier.name}\nProject size: ${sizeStr}\n48h rush: ${rushText}\nEstimated fixed price: ${money(q.price, 0)} USD\nDelivery: ${delivery}${travel}${pkg.id==="PKG_03" ? "\n"+tier.inclusions+"\nFactory city and decision date: " : ""}\n\nPlease confirm the scope, timing and next steps.`;
 }
 
 
@@ -76,16 +80,32 @@ function renderPkgTabs() {
   }));
 }
 
-function renderPkgPanel() {
- if(state.pkg===2){
- $("#pkg-panel").innerHTML='<div class="pkg-head"><a href="assets/pdf/PKG_03_Menu.pdf"><img src="assets/img/packages/pkg_03.png" alt="China factory service menu"></a><div><h3>China Owner&amp;#39;s Rep &amp; Factory QC</h3><p>Independent Client-Side Fee · No Factory Kickbacks</p></div></div><div class="visitgrid">'+$("#visits").innerHTML+'</div>';
- return;
- }
-  const p = curPkg();
-  const links = CFG.packageLinks[p.id] ?? {
-  fiverr: CFG.fiverrUrl
-};
+function contactActions(pkg, tier, bar = false) {
+  const level = esc(tier.level);
+  const primary = bar || tier.recommended || pkg.id === "PKG_03" ? "btn-amber" : "btn-green";
+  return `
+    <button type="button" class="btn ${primary} btn-sm" data-lock="${level}" ${bar ? 'id="qb-lock"' : ""}>Discuss by email</button>
+    <a class="btn btn-ghost btn-sm" href="${esc(CFG.linkedinUrl)}" data-link="linkedin" target="_blank" rel="noopener noreferrer">Message on LinkedIn ↗</a>
+    <button type="button" class="btn btn-ghost btn-sm" data-quote-wechat="${level}" ${bar ? 'id="qb-wechat"' : ""}>WeChat: ${esc(CFG.wechatId)}</button>
+    <a class="btn btn-ghost btn-sm menu-download" href="assets/pdf/${pkg.id}_Menu.pdf" target="_blank" rel="noopener">Download 1-Page Menu (PDF)</a>`;
+}
 
+$$("[data-factory-tier]").forEach(container => {
+  const tier = PKG_03_COMPLETE.tiers.find(t => t.level === container.dataset.factoryTier);
+  container.innerHTML = contactActions(PKG_03_COMPLETE, tier);
+});
+
+function renderPkgPanel() {
+  const p = curPkg();
+  if (p.id === "PKG_03") {
+    $("#pkg-panel").innerHTML = `
+      <div class="pkg-head">
+        <a href="assets/pdf/PKG_03_Menu.pdf"><img src="assets/img/packages/pkg_03.png" alt="China factory service menu"></a>
+        <div><h3>${esc(p.name)}</h3><p>Independent Client-Side Fee · No Factory Kickbacks</p></div>
+      </div>
+      <div class="visitgrid">${$("#visits").innerHTML}</div>`;
+    return;
+  }
   $("#pkg-panel").innerHTML = `
     <div class="pkg-head">
       <img src="assets/img/packages/pkg_${p.id.slice(-2)}.png" alt="${esc(p.name)} cover" loading="lazy">
@@ -107,42 +127,33 @@ function renderPkgPanel() {
         <ul>${t.deliverables.map(d => `<li>${esc(d)}</li>`).join("")}</ul>
         <div class="incl"><strong>Included scope:</strong> ${esc(t.inclusions)}</div>
         <div class="excl"><b>Not included:</b> ${t.exclusions.map(esc).join(" · ")}</div>
-        <div class="actions">
-          <a class="btn btn-ghost btn-sm" href="assets/pdf/${p.id}_Menu.pdf" target="_blank" rel="noopener">Download 1-Page Menu (PDF)</a>
-          <button class="btn ${t.recommended ? "btn-amber" : "btn-green"} btn-sm" data-lock="${t.level}">Discuss by email</button>
-          <button class="btn btn-ghost btn-sm" type="button" data-quote-wechat="${t.level}">WeChat: ${esc(CFG.wechatId)}</button>
-          <div class="platform-links">
-            <a class="btn btn-ghost btn-sm" href="${esc(links.fiverr)}" target="_blank" rel="noopener">Order on Fiverr</a>
-          </div>
-        </div>
+        <div class="actions">${contactActions(p, t)}</div>
       </div>`).join("")}
     </div>`;
-  $$("#pkg-panel [data-lock], #pkg-panel [data-quote-wechat]").forEach(button => {
-    button.addEventListener("click", () => {
-      const tier = button.dataset.lock ?? button.dataset.quoteWechat;
-      if (tier !== state.tier) {
-        state.tier = tier;
-        state.size = curTier().includedSize;
-      }
-      renderQuoteBar();
-      openQuote(button.dataset.lock ? "email" : "wechat");
-    });
-  });
 }
 
 function renderQuoteBar() {
- if(state.pkg===2){
- $("#quote-bar").innerHTML='<a class="btn btn-amber" href="assets/pdf/PKG_03_Menu.pdf">Factory services menu (PDF)</a>';
- return;
- }
   const p = curPkg(), t = curTier(), s = p.slider;
+  const tiers = p.tiers.map(x => `<button type="button" class="${x.level === state.tier ? "active" : ""}" aria-pressed="${x.level === state.tier}" data-qtier="${x.level}">${x.level}</button>`).join("");
+  const actions = `<div class="qb-actions">${contactActions(p, t, true)}</div>`;
+  if (p.id === "PKG_03") {
+    $("#quote-bar").innerHTML = `
+      <h3>Factory service fee</h3>
+      <div class="qb-grid factory-fee">
+        <div class="qb-tiers" role="group" aria-label="Tier">${tiers}</div>
+        <div>${esc(t.name)}</div>
+        <div class="qb-out"><div class="qp" id="qb-price">${money(t.usd, 0)}</div>
+        <div class="qd">Fixed USD · ${esc(t.deliveryLabel)}</div></div>
+      </div>${actions}`;
+    return;
+  }
   if (state.size < s.min || state.size > s.max) state.size = t.includedSize;
   const q = calcQuote(p, t, state.size, state.rush);
   $("#quote-bar").innerHTML = `
     <h3>Estimate your fee, <span class="gold">${p.id}</span></h3>
     <div class="qb-grid">
       <div class="qb-tiers" role="group" aria-label="Tier">
-        ${p.tiers.map(x => `<button class="${x.level === state.tier ? "active" : ""}" data-qtier="${x.level}">${x.level}</button>`).join("")}
+        ${tiers}
       </div>
       <div class="qb-size">
         <label><span>${esc(p.sizeLabel)}</span><output id="qb-size-out">${p.sizeFmt(state.size)}</output></label>
@@ -156,21 +167,40 @@ function renderQuoteBar() {
       </div>
     </div>
     <p class="qb-note" id="qb-note">${q.custom ? "Included size for this tier: " + p.sizeFmt(t.includedSize) + ". Each started extra block: +" + money(p.extras.blockUsd, 0) + " and +1 day." : (q.rushNote || "Included size for this tier: " + p.sizeFmt(t.includedSize) + ". Each started extra " + (p.unit === "USD" ? money(p.extras.blockSize, 0) : p.extras.blockSize.toLocaleString("en-US") + " SF") + ": +" + money(p.extras.blockUsd, 0) + " and +1 day (max " + p.extras.maxBlocks + " blocks).")}</p>
-    <div class="qb-actions">
-      <button class="btn btn-amber btn-sm" id="qb-lock">Discuss by email</button>
-      <button class="btn btn-ghost btn-sm" type="button" id="qb-wechat">WeChat: ${esc(CFG.wechatId)}</button>
-      <a class="btn btn-ghost btn-sm" href="assets/pdf/${p.id}_Menu.pdf" target="_blank" rel="noopener">Download ${p.id} Menu (PDF)</a>
-    </div>`;
-  $$("#quote-bar [data-qtier]").forEach(b => b.addEventListener("click", () => {
-    state.tier = b.dataset.qtier;
-    state.size = curTier().includedSize;
-    renderQuoteBar();
-  }));
+    ${actions}`;
   $("#qb-range").addEventListener("input", e => { state.size = +e.target.value; renderQuoteBar(); $("#qb-range").focus(); });
   $("#qb-rush").addEventListener("change", e => { state.rush = e.target.checked; renderQuoteBar(); });
-  $("#qb-lock").addEventListener("click", () => openQuote("email"));
-  $("#qb-wechat").addEventListener("click", () => openQuote("wechat"));
 }
+
+$("#quote-bar").addEventListener("click", event => {
+  const choice = event.target.closest("[data-qtier]");
+  if (!choice) return;
+  state.tier = choice.dataset.qtier;
+  state.size = curTier().includedSize;
+  renderQuoteBar();
+  $(`#quote-bar [data-qtier="${state.tier}"]`).focus({ preventScroll: true });
+});
+
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-lock], [data-quote-wechat]");
+  if (!button) return;
+  const channel = button.dataset.lock ? "email" : "wechat";
+  const level = button.dataset.lock ?? button.dataset.quoteWechat;
+  if (button.closest("#visits")) {
+    const pkg = PKG_03_COMPLETE;
+    const plan = pkg.tiers.find(t => t.level === level);
+    const q = calcQuote(pkg, plan, 1, false);
+    openInquiry({ctx: plan.name + " · " + money(q.price, 0), subject: plan.name,
+      message: quoteMessage(pkg, plan, q), channel});
+    return;
+  }
+  if (state.tier !== level) {
+    state.tier = level;
+    state.size = curTier().includedSize;
+    renderQuoteBar();
+  }
+  openQuote(channel);
+});
 
 function renderStorefront() { renderPkgTabs(); renderPkgPanel(); renderQuoteBar(); }
 
@@ -357,7 +387,7 @@ function openQuote(channel) {
   const amount = quote.custom ? "Custom quote" : money(quote.price, 0) + " USD · " + (quote.days === null ? tier.deliveryLabel : quote.days+" business days");
   openInquiry({
     ctx: [pkg.id, tier.level, pkg.sizeFmt(state.size), amount].join(" · "),
-    subject: "Fixed-price order, " + pkg.id + " " + tier.level,
+    subject: "Scope enquiry, " + pkg.id + " " + tier.level,
     message: quoteMessage(pkg, tier, quote),
     channel
   });
@@ -378,7 +408,7 @@ function openInquiry({ ctx, subject, message, channel }) {
   syncModalLinks();
   inquiry.showModal();
   document.body.style.overflow = "hidden";
-  if (channel === "email") window.location.href = $("#modal-mail").href;
+  if (channel === "email") $("#modal-mail").click();
   if (channel === "wechat") void copyWeChat();
 }
 
@@ -411,7 +441,7 @@ async function copyInquiryText(text) {
 async function copyWeChat() {
   const result = await copyInquiryText(CFG.wechatId);
   if (result === null) return;
-  wechatLabel.textContent = "WeChat ID: " + CFG.wechatId + (result ? " (Copied, Add on WeChat for Instant Scope Check)" : "");
+  wechatLabel.textContent = "WeChat ID: " + CFG.wechatId + (result ? " (copied)" : "");
   copyStatus.textContent = result ? "WeChat ID copied." : "Select and copy the WeChat ID shown below.";
 }
 
@@ -469,13 +499,3 @@ function recalcSteel() {
 }
 ["#cfs","#red"].forEach(s=>$(s).addEventListener("input",recalcSteel));
 recalcSteel();
-document.addEventListener("click",e=>{
- const v=e.target.closest("[data-visit]");
- if(!v)return;
- const plan=PACKAGES[2].tiers.find(t=>t.level===v.dataset.visit);
- const pkg=PKG_03_COMPLETE;
- const q=calcQuote(pkg,plan,1,false);
- openInquiry({ctx:plan.name+" · "+money(q.price,0), subject:plan.name, message:quoteMessage(pkg,plan,q)});
-
-});
-document.querySelectorAll('[data-link="linkedin"]').forEach(a=>a.href=CFG.linkedinUrl);
