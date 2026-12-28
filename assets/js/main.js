@@ -7,7 +7,6 @@ const mailLink = (subject, body) => `mailto:${CFG.email}?subject=${encodeURIComp
 
 
 $$("[data-brand]").forEach(el => { if (!el.querySelector("b")) el.textContent = CFG.brand; });
-$$('[data-link="upwork"]').forEach(link => { link.href = CFG.upworkUrl; });
 $$('[data-link="fiverr"]').forEach(link => { link.href = CFG.fiverrUrl; });
 
 
@@ -84,7 +83,6 @@ function renderPkgPanel() {
  }
   const p = curPkg();
   const links = CFG.packageLinks[p.id] ?? {
-  upwork: CFG.upworkUrl,
   fiverr: CFG.fiverrUrl
 };
 
@@ -114,7 +112,6 @@ function renderPkgPanel() {
           <button class="btn ${t.recommended ? "btn-amber" : "btn-green"} btn-sm" data-lock="${t.level}">Discuss by email</button>
           <button class="btn btn-ghost btn-sm" type="button" data-quote-wechat="${t.level}">WeChat: ${esc(CFG.wechatId)}</button>
           <div class="platform-links">
-            <a class="btn btn-ghost btn-sm" href="${esc(links.upwork)}" target="_blank" rel="noopener">Order on Upwork</a>
             <a class="btn btn-ghost btn-sm" href="${esc(links.fiverr)}" target="_blank" rel="noopener">Order on Fiverr</a>
           </div>
         </div>

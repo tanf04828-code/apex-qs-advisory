@@ -190,7 +190,7 @@ const SIM_B = {
 };
 
 const CASE_FILTERS = [
-  { id: "all",   label: "All (13)" },
+  { id: "all",   label: "All (14)" },
   {id:"china",label:"China sourcing & overseas coordination"},
   { id: "usau",  label: "US & AU Estimating" },
   { id: "fidic", label: "FIDIC Claims & Direct Sourcing" },
@@ -209,7 +209,7 @@ const CASES = [
       ["Unit metrics", "$406.67 / conditioned SF · $323.65 / GSF"],
       ["Pre-bid RFI exposure", "$78,000 identified"]
     ],
-    files: ["01_US_Custom_Villa_FullScope_Cost_Model_and_Options.xlsx", "01B_US_Custom_Villa_Unpriced_Takeoff_and_Bid_Schedule.xlsx", "02_US_Custom_Villa_Marked_Up_Takeoff_Plans.pdf", "03_US_Custom_Villa_Executive_Cost_Options_and_Audit_Report.pdf"]
+    files: ["01_US_Custom_Villa_FullScope_Cost_Model_and_Options (workbook)", "01B_US_Custom_Villa_Unpriced_Takeoff_and_Bid_Schedule (workbook)", "02_US_Custom_Villa_Marked_Up_Takeoff_Plans.pdf", "03_US_Custom_Villa_Executive_Cost_Options_and_Audit_Report.pdf"]
   },
   {
     id: "02", cat: "usau", pkg: "PKG_01",
@@ -222,7 +222,7 @@ const CASES = [
       ["Direct cost", "AUD 248,380"],
       ["Incl. prelims & contingency", "AUD 286,879 (excl. GST)"]
     ],
-    files: ["02_Sydney_Duplex_Marked_Up_Takeoff_Plans.pdf", "03A_Sydney_Duplex_Priced_BOQ_and_Cost_Model.xlsx", "03B_Sydney_Duplex_Unpriced_Tender_BOQ.xlsx", "04_Sydney_Duplex_QS_Audit_RFI_and_VE_Report.pdf"]
+    files: ["02_Sydney_Duplex_Marked_Up_Takeoff_Plans.pdf", "03A_Sydney_Duplex_Priced_BOQ_and_Cost_Model (workbook)", "03B_Sydney_Duplex_Unpriced_Tender_BOQ (workbook)", "04_Sydney_Duplex_QS_Audit_RFI_and_VE_Report.pdf"]
   },
   {
     id: "03", cat: "feas", pkg: "PKG_04",
@@ -235,7 +235,7 @@ const CASES = [
       ["Total development cost", "$108.23M"],
       ["Profit on cost", "19.46%"]
     ],
-    files: ["01_Master_Planned_Villa_Feasibility_and_Target_Cost_ProForma.xlsx", "02_Villa_MasterPlan_Feasibility_and_Cost_Control_Report.pdf"]
+    files: ["01_Master_Planned_Villa_Feasibility_and_Target_Cost_ProForma (workbook)", "02_Villa_MasterPlan_Feasibility_and_Cost_Control_Report.pdf"]
   },
   {
     id: "04", cat: "feas", pkg: "PKG_04",
@@ -248,7 +248,7 @@ const CASES = [
       ["Construction budget", "$252.69M"],
       ["Unit metric", "$302.56 / GSF"]
     ],
-    files: ["01_NextGen_Residential_Podium_All_Discipline_Cost_Plan.xlsx", "02_NextGen_Residential_Schematic_Cost_Plan_2Page.pdf"]
+    files: ["01_NextGen_Residential_Podium_All_Discipline_Cost_Plan (workbook)", "02_NextGen_Residential_Schematic_Cost_Plan_2Page.pdf"]
   },
 {
   "id": "05",
@@ -315,7 +315,7 @@ const CASES = [
       ["Net VE target", "$27.02M (5.34%) → $479.36M"],
       ["Separate RFI exposure", "$9.47M (excluded from VE)"]
     ],
-    files: ["01_Civic_MixedUse_Complex_TVD_Cost_Model_and_VE_Schedule.xlsx", "02_Civic_MixedUse_Complex_Executive_VE_and_Audit_Report.pdf"]
+    files: ["01_Civic_MixedUse_Complex_TVD_Cost_Model_and_VE_Schedule (workbook)", "02_Civic_MixedUse_Complex_Executive_VE_and_Audit_Report.pdf"]
   },
   {
     id: "08", cat: "usau", pkg: "PKG_01",
@@ -328,7 +328,7 @@ const CASES = [
       ["With GC fees", "$278,580.44"],
       ["Drawing/schedule adjustments", "$18,239 (DM-1/2/3/8)"]
     ],
-    files: ["02_US_Commercial_TI_Marked_Up_Takeoff_Plans.pdf", "03A_US_Commercial_TI_Priced_Estimate_and_Cost_Model.xlsx", "03B_US_Commercial_TI_Unpriced_Bid_Sheet.xlsx", "04_US_Commercial_TI_PreBid_Audit_RFI_and_VE_Report.pdf"]
+    files: ["02_US_Commercial_TI_Marked_Up_Takeoff_Plans.pdf", "03A_US_Commercial_TI_Priced_Estimate_and_Cost_Model (workbook)", "03B_US_Commercial_TI_Unpriced_Bid_Sheet (workbook)", "04_US_Commercial_TI_PreBid_Audit_RFI_and_VE_Report.pdf"]
   },
   {
     id: "10", cat: "fidic", pkg: "PKG_03",
@@ -342,7 +342,7 @@ const CASES = [
       ["Whole-villa material saving", "$50,014.76 (27.67%)"],
       ["Tax scenarios", "US sales tax · KSA 15% · UAE 5%"]
     ],
-    files: ["01_Bespoke_Villa_Upgrade_Configurator_and_Sourcing_Model.xlsx", "01B_Bespoke_Villa_Unpriced_Millwork_and_Remodel_Schedule.xlsx", "02_Bespoke_Villa_Courtyard_and_Remodel_Comparison_Plans.pdf", "03_Bespoke_Villa_Aesthetic_Upgrade_and_Sourcing_Report.pdf"]
+    files: ["01_Bespoke_Villa_Upgrade_Configurator_and_Sourcing_Model (workbook)", "01B_Bespoke_Villa_Unpriced_Millwork_and_Remodel_Schedule (workbook)", "02_Bespoke_Villa_Courtyard_and_Remodel_Comparison_Plans.pdf", "03_Bespoke_Villa_Aesthetic_Upgrade_and_Sourcing_Report.pdf"]
   },
   {
     id: "11", cat: "fidic", pkg: "PKG_02",
@@ -357,7 +357,7 @@ const CASES = [
       ["Disputed back-charge", "$21,450 REJECTED (LET-047)"],
       ["Jurisdictions", "KSA · UAE · SG · MY · SEA one-click"]
     ],
-    files: ["01_FIDIC_SOPA_Interim_Payment_Claim_and_VO_Workbook.xlsx", "01B_Blank_Overseas_Subcontract_IPC_MOS_VO_Template.xlsx", "02_IPC04_Joint_Measurement_and_VO_Redline_Drawings.pdf", "03_IPC04_Statutory_Claim_Dossier_and_Combat_Notices.pdf"]
+    files: ["01_FIDIC_SOPA_Interim_Payment_Claim_and_VO_Workbook (workbook)", "01B_Blank_Overseas_Subcontract_IPC_MOS_VO_Template (workbook)", "02_IPC04_Joint_Measurement_and_VO_Redline_Drawings.pdf", "03_IPC04_Statutory_Claim_Dossier_and_Combat_Notices.pdf"]
   },
 {
   "id": "13",
@@ -427,6 +427,23 @@ const CASES = [
     "Project overview and pricing basis"
   ],
   "paper": "assets/pdf/Case04.pdf"
+},
+{
+  id: "16", cat: "china", pkg: "PKG_03",
+  title: "Dominica · 185 m² residential MEP",
+  badge: "BS 7671 & RICS NRM2",
+  result: "USD 20,920 materials vs. USD 11,134 labor · 12 switchable CAD layers",
+  proof: "Compare the local materials allowance with the same items priced FOB China plus freight, clearance and delivery. Retain local installation in both options. The concept covers 13 zones, a 230 V single-line diagram, a 1.36 kW backup bus and Grade 316 restraints. Supplier pricing and utility approvals are pending.",
+  metrics: [
+    ["Local materials", "USD 20,920"],
+    ["Installation labor", "USD 11,134"],
+    ["Concept estimate before tax", "USD 35,259.40 incl. 10% risk"],
+    ["Diversified demand", "16.525 kW / 71.85 A"],
+    ["Drawing set", "12 switchable CAD layers"],
+    ["Water and drainage", "BS EN 806 / BS EN 12056"]
+  ],
+  files: ["36-item cost breakdown", "Room and circuit schedules"],
+  paper: "assets/pdf/Case06.pdf"
 }
 ];
 const PKG_03_COMPLETE = {
